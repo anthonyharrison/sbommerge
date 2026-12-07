@@ -72,7 +72,7 @@ default is to report to the console but can be stored in a file (specified using
 
 The following design decisions have been made in processing the SBOM files:
 
-1. Package data is merged if the package version matches. Otherwise separate packages will be created.
+1. Package data is merged if the package version matches. Otherwise separate packages will be created. Package identifiers are scoped to their input SBOM and are regenerated in the merged SBOM so component references remain unique and consistent.
 
 2. It is assumed that the SBOM is valid and contains syntactically valid data. Invalid files will be silently ignored.
 
