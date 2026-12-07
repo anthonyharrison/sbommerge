@@ -20,6 +20,16 @@ from sbommerge.version import VERSION
 # CLI processing
 
 
+def store_package(packages, sbom_package):
+    package_data = sbom_package.get_package()
+    # Identifiers are scoped to their original SBOM. Regenerate them so merged
+    # components cannot contain duplicate or inconsistent references.
+    package_data.pop("id", None)
+    package_data.pop("bom-ref", None)
+    package_key = (sbom_package.get_name(), sbom_package.get_value("version"))
+    packages[package_key] = package_data
+
+
 def main(argv=None):
 
     argv = argv or sys.argv
@@ -212,9 +222,7 @@ def main(argv=None):
     sbom_package.set_licenseconcluded(license)
     sbom_package.set_supplier("UNKNOWN", "NOASSERTION")
     # Store package data
-    packages[
-        (sbom_package.get_name(), sbom_package.get_value("version"))
-    ] = sbom_package.get_package()
+    store_package(packages, sbom_package)
     sbom_relationship.initialise()
     sbom_relationship.set_relationship(parent, "DESCRIBES", root_package)
     relationships.append(sbom_relationship.get_relationship())
@@ -264,9 +272,7 @@ def main(argv=None):
                 print(package["name"], "UNIQUE 12")
             sbom_package.copy_package(package)
             merged_info += 1
-        packages[
-            (sbom_package.get_name(), sbom_package.get_value("version"))
-        ] = sbom_package.get_package()
+        store_package(packages, sbom_package)
     for package in packages2:
         sbom_package.initialise()
         if package not in packages1:
@@ -274,9 +280,7 @@ def main(argv=None):
                 print(package["name"], "UNIQUE 2")
             sbom_package.copy_package(package)
             merged_info += 1
-            packages[
-                (sbom_package.get_name(), sbom_package.get_value("version"))
-            ] = sbom_package.get_package()
+            store_package(packages, sbom_package)
     # Now process relationships
     for r in relationship1:
         source = None
